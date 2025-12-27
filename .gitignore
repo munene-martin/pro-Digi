@@ -1,0 +1,38 @@
+# --- Python/Django ---
+__pycache__/
+*.py[cod]
+*$py.class
+venv/
+.venv/
+db.sqlite3
+staticfiles/
+
+# --- Environment & Secrets (CRITICAL) ---
+.env
+.python-version
+secret_key.txt
+
+# --- Media & Documents ---
+# We don't want to upload lawyers' private PDFs to Git
+media/documents/*
+media/processed/*
+media/previews/*
+# Keep the folders but ignore the files
+!media/documents/.gitkeep
+!media/processed/.gitkeep
+!media/previews/.gitkeep
+
+# --- Docker ---
+.docker/
+# If you use a local db container
+postgres_data/
+
+# --- OS & IDE ---
+.DS_Store
+.vscode/
+.idea/
+*.swp
+
+# --- Nesblink Systems Specific ---
+# Ignore any temp logs from Daraja or PDF processing
+*.log

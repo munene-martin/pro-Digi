@@ -1,0 +1,180 @@
+{% load static %}
+
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <link rel="icon" type="image/png" href="{% static 'liner/images/favicon.ico' %}">
+    <link rel="apple-touch-icon" href="{% static 'liner/images/favicon.ico' %}">
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Digirec Pro | Court Compliance</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+</head>
+
+<body class="bg-slate-50 min-h-screen">
+
+    <nav class="bg-slate-900 text-white p-4 shadow-lg">
+        <div class="container mx-auto flex justify-between items-center">
+            <h1 class="text-2xl font-bold tracking-tight">DIGI<span class="text-emerald-400">REC</span> PRO</h1>
+
+            <div class="flex items-center space-x-6">
+                <div class="text-right hidden sm:block">
+                    <p class="text-[10px] uppercase opacity-50 font-bold leading-none">Lawyer</p>
+                    <p class="text-xs font-medium text-emerald-400">{{ user.email }}</p>
+                </div>
+
+                <form action="{% url 'logout' %}" method="post" class="inline">
+                    {% csrf_token %}
+                    <button type="submit"
+                        class="flex items-center space-x-2 bg-slate-800 hover:bg-red-500/20 hover:text-red-400 border border-slate-700 px-3 py-1.5 rounded-lg transition-all text-xs font-bold group">
+                        <i class="fa-solid fa-right-from-bracket opacity-70 group-hover:text-red-400"></i>
+                        <span>Logout</span>
+                    </button>
+                </form>
+            </div>
+        </div>
+    </nav>
+
+    <div class="container mx-auto max-w-4xl py-12 px-4">
+        {% if messages %}
+        {% for message in messages %}
+        <div
+            class="mb-6 p-4 rounded-xl bg-emerald-50 border border-emerald-100 text-emerald-800 text-sm font-medium shadow-sm">
+            <i class="fa-solid fa-circle-check mr-2"></i> {{ message }}
+        </div>
+        {% endfor %}
+        {% endif %}
+
+        <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-8 mb-8">
+            <div class="text-center mb-8">
+                <h2 class="text-3xl font-bold text-slate-800">Compliance Formatter</h2>
+                <p class="text-slate-500">Upload PDF to apply Section 3A & 3B numbering automatically.</p>
+            </div>
+
+            <form method="post" enctype="multipart/form-data" class="space-y-6">
+                {% csrf_token %}
+                <div class="flex items-center justify-center w-full">
+                    <label
+                        class="flex flex-col items-center justify-center w-full h-48 border-2 border-slate-300 border-dashed rounded-xl cursor-pointer bg-slate-50 hover:bg-slate-100 transition-all">
+                        <div class="flex flex-col items-center justify-center pt-5 pb-6">
+                            <i class="fa-solid fa-cloud-arrow-up text-4xl text-emerald-500 mb-3"></i>
+                            <p class="mb-2 text-sm text-slate-700 font-semibold">Click to upload or drag and drop</p>
+                            <p class="text-xs text-slate-500">Standard PDF (MAX. 50MB)</p>
+                        </div>
+                        <input type="file" name="original_file" class="hidden" required onchange="this.form.submit()">
+                    </label>
+                </div>
+            </form>
+        </div>
+
+        <div class="space-y-4">
+            <h3 class="text-xl font-bold text-slate-800 px-2">Recent Documents</h3>
+
+
+
+            {% for doc in documents %}
+            <div
+                class="bg-white rounded-xl border border-slate-200 p-5 flex flex-col md:flex-row items-center justify-between shadow-sm hover:shadow-md transition-shadow mb-4">
+
+                <div class="flex items-center space-x-4 w-full md:w-auto">
+                    <div
+                        class="w-16 h-20 bg-slate-100 rounded border border-slate-200 overflow-hidden flex-shrink-0 relative group">
+                        {% if doc.preview_image %}
+                        <img src="{{ doc.preview_image.url }}" class="w-full h-full object-cover">
+                        <a href="{{ doc.preview_image.url }}" target="_blank"
+                            class="absolute inset-0 bg-black/20 opacity-0 group-hover:opacity-100 flex items-center justify-center transition-opacity">
+                            <i class="fa-solid fa-expand text-white text-xs"></i>
+                        </a>
+                        {% else %}
+                        <div class="w-full h-full flex items-center justify-center text-slate-300">
+                            <i class="fa-solid fa-file-pdf text-xl"></i>
+                        </div>
+                        {% endif %}
+                    </div>
+
+                    <div>
+                        <p class="font-bold text-slate-800">Document #{{ doc.id }}</p>
+                        <div class="flex items-center space-x-2 mt-1">
+                            <span
+                                class="text-[10px] bg-slate-100 text-slate-600 px-2 py-0.5 rounded font-bold uppercase tracking-tight">
+                                {{ doc.page_count }} Pages
+                            </span>
+                            <span class="text-[10px] text-slate-400 font-medium">
+                                {{ doc.upload_date|date:"M d, H:i" }}
+                            </span>
+                        </div>
+                    </div>
+                </div>
+
+                <div
+                    class="flex items-center space-x-6 mt-4 md:mt-0 w-full md:w-auto justify-between md:justify-end border-t md:border-t-0 pt-4 md:pt-0">
+
+                    {% if not doc.is_paid and doc.status == 'completed' %}
+                    <div class="text-right pr-4 border-r border-slate-200">
+                        <p class="text-[10px] text-slate-400 font-bold uppercase leading-none mb-1">Total Fee</p>
+                        <p class="text-sm font-black text-slate-900 leading-none">KES {{ doc.total_cost }}</p>
+                        <p class="text-[9px] text-emerald-600 font-bold mt-1 uppercase tracking-tighter">@ 1/- per page
+                        </p>
+                    </div>
+
+                    <form action="{% url 'initiate_payment' doc.id %}" method="post"
+                        class="flex items-center space-x-2">
+                        {% csrf_token %}
+                        <div class="relative">
+                            <input type="text" name="phone" placeholder="0712..." required
+                                class="w-28 pl-2 pr-2 py-2 text-xs rounded-lg border border-slate-300 focus:ring-2 focus:ring-emerald-500 outline-none transition-all">
+                        </div>
+                        <button type="submit"
+                            class="bg-slate-900 text-white px-4 py-2 rounded-lg text-xs font-black hover:bg-black transition-all shadow-sm active:scale-95">
+                            PAY NOW
+                        </button>
+                    </form>
+                    {% elif doc.is_paid %}
+                    <div class="flex items-center space-x-3">
+                        <span
+                            class="text-[10px] text-emerald-600 font-bold bg-emerald-50 px-2 py-1 rounded border border-emerald-100 uppercase">Paid
+                            & Verified</span>
+                        <a href="{{ doc.processed_file.url }}"
+                            class="bg-emerald-600 text-white px-4 py-2 rounded-lg text-sm font-bold hover:bg-emerald-700 transition-colors flex items-center shadow-md">
+                            <i class="fa-solid fa-download mr-2"></i> Download PDF
+                        </a>
+                    </div>
+                    {% else %}
+                    <span class="text-xs font-bold text-amber-600 animate-pulse">Processing Document...</span>
+                    {% endif %}
+                </div>
+            </div>
+            {% empty %}
+            <div class="text-center py-20 bg-white rounded-2xl border-2 border-dashed border-slate-200">
+                <i class="fa-solid fa-folder-open text-slate-200 text-5xl mb-4"></i>
+                <p class="text-slate-400 font-medium">No documents in your archive yet.</p>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+    <footer class="py-10 border-t border-slate-200 mt-20">
+        <div
+            class="container mx-auto max-w-4xl px-4 flex flex-col md:flex-row justify-between items-center text-slate-400 text-[11px] font-medium tracking-wide">
+            <div class="flex items-center space-x-2 mb-4 md:mb-0">
+                <span class="text-slate-900 font-black tracking-tighter text-sm">DIGI<span
+                        class="text-emerald-500">REC</span></span>
+                <span>&copy; 2025 All rights reserved.</span>
+                <span class="font-black tracking-tighter text-slate-900">
+                    NESH<span class="text-emerald-500">LINK SYSTEMS</span>
+                </span>
+            </div>
+
+            <div class="flex space-x-6">
+                <a href="#" class="hover:text-emerald-600 transition-colors uppercase">Support</a>
+                <a href="#" class="hover:text-emerald-600 transition-colors uppercase">Privacy</a>
+                <a href="#" class="hover:text-emerald-600 transition-colors uppercase">Terms</a>
+                <span class="text-slate-200">|</span>
+                <span class="text-emerald-500/50 uppercase">Secured by Daraja</span>
+            </div>
+        </div>
+    </footer>
+</body>
+
+</html>
